@@ -1,0 +1,15 @@
+node_modules/
+dist/
+
+# Environment & credentials (MongoDB, Firebase, JWT)
+.env
+.env.*
+*.env
+!.env.example
+atlas-credentials.env
+*firebase*adminsdk*.json
+serviceAccountKey*.json
+.firebase/
+firebase-debug.log*
+*.pem
+*.key
