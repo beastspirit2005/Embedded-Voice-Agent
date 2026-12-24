@@ -1,33 +1,64 @@
-import { useEffect } from 'react'
-import axios from 'axios'
-import {Routes, Route } from 'react-router-dom'
-import Home from './pages/Home.jsx'
-import Login from './pages/Login.jsx'
-export const ServerUrl = "http://localhost:8000"
+import { useEffect, useState } from "react";
+import axios from "axios";
+import { Navigate, Route, Routes } from "react-router-dom";
+import Home from "./pages/Home.jsx";
+import Login from "./pages/Login.jsx";
+import ProtectedRoute from "./Components/ProtectedRoute.jsx";
+import { ServerUrl } from "./utils/config.js";
 
-function App(){
-  useEffect(()=>{
-     const fetchMe = async()=>{
-      try{
-        const res = await axios.get(ServerUrl + "/api/user/current-user",
-        {withCredentials: true})
-        console.log(res.data)
+function App() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    const loadUser = async () => {
+      try {
+        const res = await axios.get(`${ServerUrl}/api/user/current-user`, {
+          withCredentials: true,
+        });
+        if (active) {
+          setUser(res.data.user);
+        }
+      } catch {
+        if (active) {
+          setUser(null);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
       }
-      catch(error){
-        console.log(error)
-      }
+    };
+    loadUser();
+    return () => {
+      active = false;
+    };
+  }, []);
 
-    }
-    fetchMe()
-  },[])
-
-  return(
-   <Routes>
-
-    <Route path = '/' element = {<Home/>} />
-    <Route path = '/login' element = {<Login/>} />
-
-   </Routes>
-  )
+  return (
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute user={user} loading={loading}>
+            <Home user={user} setUser={setUser} />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/login"
+        element={
+          !loading && user ? (
+            <Navigate to="/" replace />
+          ) : (
+            <Login setUser={setUser} />
+          )
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
 }
-export default App
+
+export default App;

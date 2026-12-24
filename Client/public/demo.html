@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ronin Embed Sandbox Demo</title>
+    <style>
+      :root {
+        --ink: #081028;
+        --muted: #64748b;
+        --accent: #8b5cf6;
+        --emerald: #10b981;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+        color: var(--ink);
+        background: linear-gradient(135deg, #f5f3ff 0%, #ffffff 50%, #ecfdf5 100%);
+        min-height: 100vh;
+      }
+      header {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+        position: sticky;
+        top: 0;
+      }
+      .nav-wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0 24px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand { font-weight: 800; font-size: 18px; }
+      nav { display: flex; gap: 8px; }
+      nav button {
+        border: none;
+        background: transparent;
+        padding: 8px 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      nav button.active {
+        background: #ede9fe;
+        color: #6d28d9;
+      }
+      main {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 48px 24px 96px;
+      }
+      .banner {
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #065f46;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 24px;
+        display: none;
+      }
+      .banner.warn {
+        background: #fffbeb;
+        border-color: #fde68a;
+        color: #92400e;
+        display: block;
+      }
+      .card {
+        background: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.07);
+        border-radius: 28px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(15, 23, 42, 0.06);
+      }
+      .view { display: none; }
+      .view.active { display: block; }
+      h1 { font-size: 38px; margin: 0 0 12px; }
+      p { color: var(--muted); line-height: 1.65; max-width: 680px; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+        margin-top: 24px;
+      }
+      .tile {
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        border-radius: 18px;
+        padding: 20px;
+        background: #f8fafc;
+      }
+      .price { font-size: 30px; font-weight: 800; margin: 8px 0; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="nav-wrap">
+        <div class="brand">Demo Host Website</div>
+        <nav>
+          <button type="button" data-path="/" class="active">Home</button>
+          <button type="button" data-path="/features">Features</button>
+          <button type="button" data-path="/pricing">Pricing</button>
+          <button type="button" data-path="/contact">Contact</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div id="missing-banner" class="banner warn" style="display:none;">
+        Missing assistant ID. Open this page from your Ronin Dashboard ("Launch Demo Website") or append <code>?id=YOUR_ASSISTANT_ID</code>.
+      </div>
+      <div id="nav-banner" class="banner"></div>
+
+      <section id="view-/" class="card view active">
+        <h1>Welcome to the External Embed Demo</h1>
+        <p>
+          This standalone HTML page simulates an external website embedding your Ronin AI voice widget via a single script tag. Click the floating widget in the bottom-right corner and try saying: <strong>"Take me to pricing"</strong> or <strong>"Go to contact"</strong>.
+        </p>
+      </section>
+
+      <section id="view-/features" class="card view">
+        <h1>Features</h1>
+        <p>Explore how voice commands and Shadow DOM isolation work seamlessly on any site.</p>
+        <div class="grid">
+          <div class="tile"><h3>Voice First</h3><p>Web Speech API recognition &amp; playback.</p></div>
+          <div class="tile"><h3>Smart Navigation</h3><p>Routes users hands-free via Gemini structured outputs.</p></div>
+          <div class="tile"><h3>Shadow DOM</h3><p>Zero CSS conflicts with your host website.</p></div>
+        </div>
+      </section>
+
+      <section id="view-/pricing" class="card view">
+        <h1>Pricing</h1>
+        <p>Sample pricing section to test voice navigation commands.</p>
+        <div class="grid">
+          <div class="tile">
+            <h3>Starter Free</h3>
+            <div class="price">$0</div>
+            <p>Up to 200 AI responses with BYOK Gemini integration.</p>
+          </div>
+          <div class="tile">
+            <h3>Pro Scale</h3>
+            <div class="price">$29/mo</div>
+            <p>Expanded request quota and priority support.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-/contact" class="card view">
+        <h1>Contact Us</h1>
+        <p>Reach out to our team at hello@example.com or ask the Ronin assistant anything about our services.</p>
+      </section>
+
+      <section id="view-custom" class="card view">
+        <h1 id="custom-view-title">Custom Page</h1>
+        <p id="custom-view-desc"></p>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var navBanner = document.getElementById("nav-banner");
+        var missingBanner = document.getElementById("missing-banner");
+        var customTitle = document.getElementById("custom-view-title");
+        var customDesc = document.getElementById("custom-view-desc");
+        var buttons = document.querySelectorAll("nav button[data-path]");
+        var views = document.querySelectorAll(".view");
+
+        function switchView(path, sourceLabel) {
+          var normalized = path && path.startsWith("/") ? path : "/";
+          var found = false;
+          views.forEach(function (v) {
+            var match = v.id === "view-" + normalized;
+            v.classList.toggle("active", match);
+            if (match) found = true;
+          });
+          if (!found) {
+            customTitle.textContent = sourceLabel || normalized;
+            customDesc.textContent =
+              "Ronin navigated to custom route \"" +
+              normalized +
+              "\" (configured in your Assistant Navigation settings).";
+            document.getElementById("view-custom").classList.add("active");
+          }
+          buttons.forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-path") === normalized);
+          });
+          try {
+            var url = new URL(window.location.href);
+            url.searchParams.set("page", normalized);
+            window.history.replaceState({}, "", url.toString());
+          } catch {
+            // Ignore history API errors
+          }
+          if (sourceLabel) {
+            navBanner.textContent = "Ronin navigated to " + sourceLabel + " (" + normalized + ")";
+            navBanner.style.display = "block";
+          }
+        }
+
+        buttons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            switchView(btn.getAttribute("data-path"), "");
+          });
+        });
+
+        window.addEventListener("ronin:navigate", function (e) {
+          e.preventDefault();
+          switchView(e.detail?.path, e.detail?.pageName || e.detail?.path);
+        });
+
+        var params = new URLSearchParams(window.location.search);
+        var assistantId = params.get("id");
+        var initialPage = params.get("page");
+        var serverBase = params.get("server") || window.location.origin;
+
+        if (initialPage && initialPage !== "/") {
+          switchView(initialPage, "");
+        }
+
+        if (!assistantId) {
+          missingBanner.style.display = "block";
+          return;
+        }
+
+        var script = document.createElement("script");
+        script.src = serverBase + "/widget.js";
+        script.setAttribute("data-id", assistantId);
+        document.body.appendChild(script);
+      })();
+    </script>
+  </body>
+</html>
